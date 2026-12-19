@@ -61,6 +61,7 @@ asciidoc-linter --format json document.adoc
 - **linter.py**: `AsciiDocLinter` class orchestrates parsing and rule checking, supports YAML config
 - **parser.py**: `AsciiDocParser` creates internal representation (`Header`, `CodeBlock`, `Table` elements)
 - **reporter.py**: Output formatters (`ConsoleReporter`, `JsonReporter`, `HtmlReporter`) and `LintReport` container
+- **blocks.py**, **lists.py**, **inline.py**: Shared recognisers for AsciiDoc context (verbatim blocks, list lines, inline passthroughs and monospace). Rules use them instead of matching raw lines on their own
 
 ### Rules System (`asciidoc_linter/rules/`)
 

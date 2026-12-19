@@ -183,6 +183,38 @@ Some text before the block.
 Some text after the block.  // Warning: No blank line after block
 ----
 
+==== Lines a Block May Touch
+
+A block needs no blank line next to these lines:
+
+* A section title.
+* The delimiter of an enclosing block, so blocks may be nested directly.
+* A list continuation (`+`). After a block that is attached to a list item, the next list item may follow directly.
+
+The rule looks past these lines and checks the line behind them:
+
+* Block attribute lines (`[source]`) and block titles (`.Title`) before a block.
+* Line comments (`// ...`, `//end::tag[]`) before and after a block.
+* Conditional preprocessor directives on a line of their own (`ifdef::attr[]`, `ifndef::attr[]`, `ifeval::[...]`, `endif::[]`) before and after a block. Asciidoctor resolves them before it parses blocks.
+
+.Valid Without Blank Lines
+[source,asciidoc]
+----
+\ifdef::showhelp[]
+[NOTE]
+====
+Help text.
+====
+\endif::showhelp[]
+
+. Create a file:
++
+....
+= Title
+....
+. Run the tool.
+----
+
 == Whitespace Rules
 
 === WS001: Whitespace Usage
@@ -229,6 +261,17 @@ Some text here  // Trailing spaces
 Extra blank line     // Too many blank lines
 ----
 
+==== List Markers and Description Lists
+
+A description-list term may start with `*`, `-` or `.`.
+The rule does not report it as a list item with a missing space:
+
+[source,asciidoc]
+----
+-v:: Verbose output
+*a. The writer cancels:::
+----
+
 == Image Rules
 
 === IMG001: Image Attributes
@@ -239,6 +282,27 @@ Verifies image attributes and file references.
 
 This rule checks:
 1. All images have alt text 2. Referenced local images exist 3. Block images have titles 4. Image attributes are properly formatted
+
+==== What Counts as an Inline Image
+
+The rule reads an inline image the way Asciidoctor does: `image:`, a target and an attribute list in square brackets.
+These lines contain no inline image and are not checked:
+
+[source,asciidoc]
+----
+One image: 18 ms.                        // no target
+See image:diagram.png for details.       // no attribute list
+Write `+image:icon.png[]+` in the text.  // passthrough
+Write \image:icon.png[] in the text.     // escaped
+----
+
+Plain backticks do not protect a macro.
+Asciidoctor substitutes macros in monospace text and renders the image, so the rule checks this line:
+
+[source,asciidoc]
+----
+Write `image:icon.png[]` in the text.    // an image inside monospace text
+----
 
 ==== Examples
 
@@ -306,6 +370,8 @@ It detects common Markdown patterns and provides suggestions for the correct Asc
 | `[quote]` block or `____`
 | Markdown blockquotes
 |===
+
+Markdown links and images that are quoted as inline code, such as `+[text](url)+`, or that stand inside an inline passthrough are not reported.
 
 ==== Examples
 

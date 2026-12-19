@@ -234,6 +234,90 @@ class TestImageAttributesRule(unittest.TestCase):
             # Clean up: Remove the temporary test image
             test_image.unlink()
 
+    def test_image_word_in_inline_code_and_prose(self):
+        """
+        Given a line that mentions the macro name and uses "image:" in prose
+        When the image attributes rule is checked
+        Then no findings should be reported (issue #79)
+        Because an inline image needs a target and an attribute list
+        """
+        content = ["The macro `image:` takes a target. One image: 18 ms."]
+        self.assertEqual(self.rule.check(content), [])
+
+    def test_macro_without_attribute_list_is_text(self):
+        """
+        Given an image target without the square brackets
+        When the image attributes rule is checked
+        Then no findings should be reported (issue #79)
+        Because Asciidoctor renders image:target without [] as plain text
+        """
+        content = ["See image:diagram.png for details, or image: [note] here."]
+        self.assertEqual(self.rule.check(content), [])
+
+    def test_block_form_inside_a_line_is_text(self):
+        """
+        Given the block image macro quoted in the middle of a line
+        When the image attributes rule is checked
+        Then no findings should be reported (issue #79)
+        Because the target of an inline image cannot start with a colon
+        """
+        content = ["Use `image::diagram.png[Diagram]` for a block image."]
+        self.assertEqual(self.rule.check(content), [])
+
+    def test_macro_in_passthrough_is_literal(self):
+        """
+        Given an inline image macro inside a passthrough
+        When the image attributes rule is checked
+        Then no findings should be reported (issue #79)
+        Because Asciidoctor renders the passthrough content as typed
+        """
+        for line in (
+            "Write `+image:icon.png[]+` in the text.",
+            "Write +image:icon.png[]+ in the text.",
+            "Write ++image:icon.png[]++ in the text.",
+            "Write +++image:icon.png[]+++ in the text.",
+            r"Write pass:[image:icon.png[\]] in the text.",
+        ):
+            with self.subTest(line=line):
+                self.assertEqual(self.rule.check([line]), [])
+
+    def test_escaped_macro_is_literal(self):
+        """
+        Given an inline image macro escaped with a backslash
+        When the image attributes rule is checked
+        Then no findings should be reported (issue #79)
+        """
+        content = [r"Write \image:icon.png[] in the text."]
+        self.assertEqual(self.rule.check(content), [])
+
+    def test_macro_in_plain_inline_code_is_still_an_image(self):
+        """
+        Given an inline image macro between plain backticks
+        When the image attributes rule is checked
+        Then the image is checked like any other
+        Because Asciidoctor substitutes macros inside `...`; only `+...+`
+        keeps them literal
+        """
+        content = ["The code `image:icon.png[]` renders the image."]
+        findings = self.rule.check(content)
+        self.assertEqual(
+            sorted(f.message for f in findings),
+            [
+                "Image file not found: icon.png",
+                "Missing alt text for inline image: icon.png",
+            ],
+        )
+
+    def test_image_next_to_passthrough_is_checked(self):
+        """
+        Given a quoted macro and a real inline image on the same line
+        When the image attributes rule is checked
+        Then only the real image is reported
+        """
+        content = ["`+image:a.png[]+` shows image:b.png[A real picture] inline."]
+        findings = self.rule.check(content)
+        self.assertEqual([f.message for f in findings], ["Image file not found: b.png"])
+
 
 if __name__ == "__main__":
     unittest.main()

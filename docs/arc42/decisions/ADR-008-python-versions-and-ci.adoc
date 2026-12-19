@@ -11,7 +11,7 @@ Accepted (2026-12-19)
 The package promised Python 3.8+.
 CI tested one version, Python 3.9, on the runner image `ubuntu-latest`, and installed Black and flake8 without a version.
 
-In December 2026 `ubuntu-latest` became Ubuntu 26.04.
+By December 2026 `ubuntu-latest` had become Ubuntu 26.04.
 That image offers Python 3.10 to 3.15, so three CI jobs failed in "Set up Python" on every pull request.
 Two choices nobody had made caused this: the runner image chose the Python version, and the Python version chose the Black release.
 Black 25 and Black 26 format the same file differently, so the same commit could pass or fail.

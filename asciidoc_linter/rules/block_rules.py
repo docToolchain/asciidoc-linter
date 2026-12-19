@@ -107,49 +107,64 @@ class BlockSpacingRule(Rule):
     def check_line(
         self, line: str, line_num: int, document: List[str]
     ) -> List[Finding]:
-        findings = []
         stripped_line = line.strip()
-
-        if stripped_line in self.block_markers:
-            if stripped_line in self.open_blocks:
-                # This is a closing delimiter
-                if line_num + 1 < len(document):
-                    next_line = document[line_num + 1].strip()
-                    if next_line and not next_line.startswith("="):
-                        findings.append(
-                            Finding(
-                                rule_id=self.id,
-                                position=Position(line=line_num + 2),
-                                message="Block should be followed by a blank line",
-                                severity=Severity.WARNING,
-                                context=document[line_num + 1],
-                            )
-                        )
-                del self.open_blocks[stripped_line]
-            else:
-                # This is an opening delimiter
-                # Skip block attribute lines ([source]), titles (.Title) and
-                # line comments; the start of the file is a valid boundary
-                prev_index = line_num - 1
-                while prev_index >= 0 and self._is_block_prefix(
-                    document[prev_index].strip()
-                ):
-                    prev_index -= 1
-                if prev_index >= 0:
-                    prev_line = document[prev_index].strip()
-                    if prev_line and not prev_line.startswith("="):
-                        findings.append(
-                            Finding(
-                                rule_id=self.id,
-                                position=Position(line=line_num + 1),
-                                message="Block should be preceded by a blank line",
-                                severity=Severity.WARNING,
-                                context=line,
-                            )
-                        )
-                self.open_blocks[stripped_line] = line_num
-
+        if stripped_line not in self.block_markers:
+            return []
+        if stripped_line in self.open_blocks:
+            # This is a closing delimiter
+            del self.open_blocks[stripped_line]
+            return self._check_after_block(line_num, document)
+        # This is an opening delimiter
+        findings = self._check_before_block(line_num, document)
+        self.open_blocks[stripped_line] = line_num
         return findings
+
+    def _check_before_block(self, line_num: int, document: List[str]) -> List[Finding]:
+        """Report an opening delimiter that directly follows other content."""
+        prev_index = self._previous_content_index(line_num, document)
+        if prev_index < 0:
+            return []  # The start of the file is a valid boundary
+        if self._is_boundary(document[prev_index].strip()):
+            return []
+        return [
+            Finding(
+                rule_id=self.id,
+                position=Position(line=line_num + 1),
+                message="Block should be preceded by a blank line",
+                severity=Severity.WARNING,
+                context=document[line_num],
+            )
+        ]
+
+    def _check_after_block(self, line_num: int, document: List[str]) -> List[Finding]:
+        """Report content that directly follows a closing delimiter."""
+        next_index = line_num + 1
+        if next_index >= len(document):
+            return []  # The end of the file is a valid boundary
+        if self._is_boundary(document[next_index].strip()):
+            return []
+        return [
+            Finding(
+                rule_id=self.id,
+                position=Position(line=next_index + 1),
+                message="Block should be followed by a blank line",
+                severity=Severity.WARNING,
+                context=document[next_index],
+            )
+        ]
+
+    def _previous_content_index(self, line_num: int, document: List[str]) -> int:
+        """Index of the nearest line above that is not a block prefix, or -1."""
+        index = line_num - 1
+        while index >= 0 and self._is_block_prefix(document[index].strip()):
+            index -= 1
+        return index
+
+    @staticmethod
+    def _is_boundary(line: str) -> bool:
+        """True for a line a block may touch: a blank line or one starting
+        with = (a section title or an example block delimiter)"""
+        return not line or line.startswith("=")
 
     @staticmethod
     def _is_block_prefix(line: str) -> bool:

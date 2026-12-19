@@ -43,7 +43,7 @@ python -m black .
 python -m flake8 .
 
 # Install package locally
-pip install -e ".[test]"
+pip install -e ".[test,lint]"
 
 # Run the linter
 asciidoc-linter document.adoc
@@ -94,12 +94,13 @@ self.create_finding(
 
 - Formatter: Black (line length 88)
 - Linter: flake8 (ignores E203, W503, E501)
+- Both are pinned to exact versions in the `lint` extra of `pyproject.toml`; CI installs exactly these
 - Test coverage target: 90%+
 
 ## CI Pipeline
 
 GitHub Actions runs on push/PR:
-- `run_tests`: pytest
+- `run_tests`: pytest on the oldest and the newest supported Python (matrix in `run-tests-and-lint.yml`)
 - `run_black`: formatting check
 - `run_flake8`: linting
 - `self_test_readme`: lints README.adoc with the tool itself

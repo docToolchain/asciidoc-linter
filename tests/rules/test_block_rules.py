@@ -461,6 +461,83 @@ class TestBlockSpacingRule(unittest.TestCase):
         ]
         self.assertEqual(self.rule.check(content), [])
 
+    def test_block_attached_to_list_item(self):
+        """
+        Given a block attached to a list item with a list continuation (+)
+        And the next list item directly after the block
+        When the block spacing rule is checked
+        Then no findings should be reported (issue #81)
+        Because a blank line before the block would detach it from the item
+        """
+        content = [
+            "= Doc",
+            "",
+            ". Create a file:",
+            "+",
+            "....",
+            "= Title",
+            "....",
+            ". Run the tool.",
+        ]
+        self.assertEqual(self.rule.check(content), [])
+
+    def test_attached_block_followed_by_continuation(self):
+        """
+        Given an attached block with an attribute line
+        And another list continuation directly after the block
+        When the block spacing rule is checked
+        Then no findings should be reported (issue #81)
+        """
+        content = [
+            "* Item",
+            "+",
+            "[source,bash]",
+            "----",
+            "ls",
+            "----",
+            "+",
+            "More text for the same item.",
+            "* Next item",
+        ]
+        self.assertEqual(self.rule.check(content), [])
+
+    def test_attached_block_followed_by_description_term(self):
+        """
+        Given a block attached to a description-list entry
+        And the next term directly after the block
+        When the block spacing rule is checked
+        Then no findings should be reported (issue #81)
+        """
+        content = ["First::", "+", "----", "code", "----", "Second:: Text"]
+        self.assertEqual(self.rule.check(content), [])
+
+    def test_paragraph_after_attached_block_is_still_reported(self):
+        """
+        Given an attached block directly followed by paragraph text
+        When the block spacing rule is checked
+        Then the missing blank line after the block is reported
+        """
+        content = ["* Item", "+", "----", "code", "----", "Some text"]
+        findings = self.rule.check(content)
+        self.assertEqual(
+            [(f.position.line, f.message) for f in findings],
+            [(6, "Block should be followed by a blank line")],
+        )
+
+    def test_list_item_after_unattached_block_is_still_reported(self):
+        """
+        Given a block that is not attached to a list item
+        And a list item directly after the block
+        When the block spacing rule is checked
+        Then the missing blank line after the block is reported
+        """
+        content = ["Some text", "", "----", "code", "----", "* Item"]
+        findings = self.rule.check(content)
+        self.assertEqual(
+            [(f.position.line, f.message) for f in findings],
+            [(6, "Block should be followed by a blank line")],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

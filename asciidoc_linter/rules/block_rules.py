@@ -3,6 +3,7 @@
 import re
 from typing import List, Dict, Any, Union
 from .base import Rule, Finding, Severity, Position, mask_verbatim_blocks
+from ..lists import LIST_CONTINUATION, is_list_item
 
 # Conditional preprocessor directives on a line of their own: ifdef::attr[],
 # ifndef::attr[], ifeval::[expression] and endif::[]. Asciidoctor resolves
@@ -121,8 +122,8 @@ class BlockSpacingRule(Rule):
             return []
         if stripped_line in self.open_blocks:
             # This is a closing delimiter
-            del self.open_blocks[stripped_line]
-            return self._check_after_block(line_num, document)
+            opening_line = self.open_blocks.pop(stripped_line)
+            return self._check_after_block(opening_line, line_num, document)
         # This is an opening delimiter
         findings = self._check_before_block(line_num, document)
         self.open_blocks[stripped_line] = line_num
@@ -147,7 +148,9 @@ class BlockSpacingRule(Rule):
             )
         ]
 
-    def _check_after_block(self, line_num: int, document: List[str]) -> List[Finding]:
+    def _check_after_block(
+        self, opening_line: int, line_num: int, document: List[str]
+    ) -> List[Finding]:
         """Report content that directly follows a closing delimiter."""
         next_index = self._next_content_index(line_num, document)
         if next_index >= len(document):
@@ -157,6 +160,8 @@ class BlockSpacingRule(Rule):
             return []
         if next_line in self.open_blocks:
             return []  # Closing delimiter of the enclosing block (#77)
+        if is_list_item(next_line) and self._is_attached(opening_line, document):
+            return []  # The list goes on after the attached block (#81)
         return [
             Finding(
                 rule_id=self.id,
@@ -174,6 +179,11 @@ class BlockSpacingRule(Rule):
             index -= 1
         return index
 
+    def _is_attached(self, opening_line: int, document: List[str]) -> bool:
+        """True if a list continuation (+) attaches the block to a list item."""
+        prev_index = self._previous_content_index(opening_line, document)
+        return prev_index >= 0 and document[prev_index].strip() == LIST_CONTINUATION
+
     def _next_content_index(self, line_num: int, document: List[str]) -> int:
         """Index of the nearest line below that Asciidoctor passes on to the
         block parser, or len(document)."""
@@ -184,9 +194,10 @@ class BlockSpacingRule(Rule):
 
     @staticmethod
     def _is_boundary(line: str) -> bool:
-        """True for a line a block may touch: a blank line or one starting
-        with = (a section title or an example block delimiter)"""
-        return not line or line.startswith("=")
+        """True for a line a block may touch: a blank line, one starting
+        with = (a section title or an example block delimiter) or a list
+        continuation (+), which attaches the block to a list item (#81)"""
+        return not line or line.startswith("=") or line == LIST_CONTINUATION
 
     @staticmethod
     def _is_invisible(line: str) -> bool:

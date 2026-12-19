@@ -3,6 +3,7 @@
 from typing import List, Union
 from .base import Rule, Finding, Severity, Position
 from ..blocks import find_code_block_content_lines
+from ..lists import is_description_list_term
 
 
 class WhitespaceRule(Rule):
@@ -118,6 +119,8 @@ class WhitespaceRule(Rule):
                         pass  # Bold formatting, not a list marker
                     elif marker == "." and marker_count == 1:
                         pass  # Block title syntax (.Title), not a list marker
+                    elif is_description_list_term(line_content):
+                        pass  # Description-list term (-v::), not a list item (#80)
                     else:
                         findings.append(
                             Finding(

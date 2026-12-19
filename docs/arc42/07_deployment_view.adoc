@@ -10,14 +10,14 @@
 !include <C4/C4_Deployment>
 
 Deployment_Node(computer, "Developer Workstation", "Windows, Linux, or macOS") {
-    Container(python, "Python Runtime", "Python 3.8+", "Executes the linter")
+    Container(python, "Python Runtime", "Python 3.11+", "Executes the linter")
     Container(pip, "pip", "Package Manager", "Manages dependencies")
 
     Container(linter, "AsciiDoc Linter", "Python Package", "Validates documentation")
 }
 
 Deployment_Node(ci, "CI Server", "Jenkins, GitHub Actions, etc.") {
-    Container(ci_python, "Python Runtime", "Python 3.8+", "Executes the linter")
+    Container(ci_python, "Python Runtime", "Python 3.11+", "Executes the linter")
     Container(ci_linter, "AsciiDoc Linter", "Python Package", "Validates documentation")
 }
 

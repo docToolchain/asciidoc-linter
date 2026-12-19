@@ -13,7 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 AsciiDoc Linter is a Python-based CLI tool for checking AsciiDoc files for common issues and style violations. Part of the docToolchain project.
 
 **Version:** 0.1.0
-**Python:** 3.8+
+**Python:** 3.11+
 
 ## Common Commands
 

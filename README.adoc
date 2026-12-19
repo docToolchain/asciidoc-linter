@@ -4,7 +4,7 @@
 :experimental:
 
 image:https://img.shields.io/badge/license-MIT-blue.svg[License: MIT,link=https://opensource.org/licenses/MIT]
-image:https://img.shields.io/badge/python-3.8+-blue.svg[Python Version]
+image:https://img.shields.io/badge/python-3.11+-blue.svg[Python Version]
 image:https://img.shields.io/badge/test--coverage-95%25-green.svg[Test Coverage]
 image:https://img.shields.io/badge/tests-97%25-green.svg[Test Success Rate]
 

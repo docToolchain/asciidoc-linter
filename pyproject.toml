@@ -37,6 +37,13 @@ test = [
     "pytest-html>=4.1.1",
     "pytest-metadata>=3.1.1",
 ]
+# Exact versions on purpose: Black's style changes between releases, so an
+# unpinned Black makes "black --check" depend on the day CI runs. Raise the
+# versions deliberately and reformat in the same commit.
+lint = [
+    "black==26.12.0",
+    "flake8==7.5.0",
+]
 
 [tool.setuptools]
 license-files = ["LICENSE"]

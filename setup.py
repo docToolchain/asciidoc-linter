@@ -11,8 +11,6 @@ setup(
             "pytest-cov",
             "pytest-html",
             "pytest-metadata",
-            "black",
-            "flake8",
         ],
         "docs": [
             "sphinx",

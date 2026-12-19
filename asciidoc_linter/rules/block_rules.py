@@ -1,7 +1,16 @@
 # block_rules.py - Rules for checking AsciiDoc blocks
 
+import re
 from typing import List, Dict, Any, Union
 from .base import Rule, Finding, Severity, Position, mask_verbatim_blocks
+
+# Conditional preprocessor directives on a line of their own: ifdef::attr[],
+# ifndef::attr[], ifeval::[expression] and endif::[]. Asciidoctor resolves
+# them before it parses blocks, so the lines never reach the block parser.
+# The single-line form ifdef::attr[text] renders its text and is excluded.
+PREPROCESSOR_DIRECTIVE_PATTERN = re.compile(
+    r"^(?:ifn?def::\S+\[\]|ifeval::\[.+\]|endif::\S*\[\])$"
+)
 
 
 class UnterminatedBlockRule(Rule):
@@ -126,6 +135,8 @@ class BlockSpacingRule(Rule):
             return []  # The start of the file is a valid boundary
         if self._is_boundary(document[prev_index].strip()):
             return []
+        if prev_index in self.open_blocks.values():
+            return []  # First line inside the enclosing block (#77)
         return [
             Finding(
                 rule_id=self.id,
@@ -138,11 +149,14 @@ class BlockSpacingRule(Rule):
 
     def _check_after_block(self, line_num: int, document: List[str]) -> List[Finding]:
         """Report content that directly follows a closing delimiter."""
-        next_index = line_num + 1
+        next_index = self._next_content_index(line_num, document)
         if next_index >= len(document):
             return []  # The end of the file is a valid boundary
-        if self._is_boundary(document[next_index].strip()):
+        next_line = document[next_index].strip()
+        if self._is_boundary(next_line):
             return []
+        if next_line in self.open_blocks:
+            return []  # Closing delimiter of the enclosing block (#77)
         return [
             Finding(
                 rule_id=self.id,
@@ -160,6 +174,14 @@ class BlockSpacingRule(Rule):
             index -= 1
         return index
 
+    def _next_content_index(self, line_num: int, document: List[str]) -> int:
+        """Index of the nearest line below that Asciidoctor passes on to the
+        block parser, or len(document)."""
+        index = line_num + 1
+        while index < len(document) and self._is_invisible(document[index].strip()):
+            index += 1
+        return index
+
     @staticmethod
     def _is_boundary(line: str) -> bool:
         """True for a line a block may touch: a blank line or one starting
@@ -167,13 +189,21 @@ class BlockSpacingRule(Rule):
         return not line or line.startswith("=")
 
     @staticmethod
-    def _is_block_prefix(line: str) -> bool:
+    def _is_invisible(line: str) -> bool:
+        """True for lines the block parser never sees: line comments (// ...),
+        but not comment block delimiters (////), and conditional preprocessor
+        directives (ifdef::attr[], endif::[])"""
+        is_comment = line.startswith("//") and not line.startswith("///")
+        is_directive = PREPROCESSOR_DIRECTIVE_PATTERN.match(line) is not None
+        return is_comment or is_directive
+
+    @classmethod
+    def _is_block_prefix(cls, line: str) -> bool:
         """True for block attribute lines ([source]), block titles (.Title)
-        and line comments (// ...), but not comment block delimiters (////)"""
+        and lines the block parser never sees (comments, directives)"""
         is_attribute = line.startswith("[") and line.endswith("]")
         is_title = len(line) > 1 and line[0] == "." and line[1] not in ". "
-        is_comment = line.startswith("//") and not line.startswith("///")
-        return is_attribute or is_title or is_comment
+        return is_attribute or is_title or cls._is_invisible(line)
 
     def check(self, document: Union[Dict[str, Any], List[Any]]) -> List[Finding]:
         findings = []

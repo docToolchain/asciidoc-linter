@@ -272,6 +272,195 @@ class TestBlockSpacingRule(unittest.TestCase):
         self.assertEqual(len(findings), 1)
         self.assertEqual(findings[0].position.line, 2)
 
+    def test_preprocessor_directives_around_block(self):
+        """
+        Given a block wrapped in ifdef/endif, as in the arc42 help blocks
+        When the block spacing rule is checked
+        Then no findings should be reported (issue #77)
+        Because Asciidoctor resolves the directives before it parses blocks
+        """
+        content = [
+            "Some text",
+            "",
+            "ifdef::arc42help[]",
+            '[role="arc42help"]',
+            "****",
+            "Help text.",
+            "****",
+            "endif::arc42help[]",
+            "",
+            "More text",
+        ]
+        self.assertEqual(self.rule.check(content), [])
+
+    def test_ifeval_and_ifndef_around_block(self):
+        """
+        Given blocks wrapped in ifndef and ifeval directives
+        When the block spacing rule is checked
+        Then no findings should be reported (issue #77)
+        """
+        content = [
+            "ifndef::short[]",
+            "----",
+            "code",
+            "----",
+            "endif::[]",
+            "",
+            'ifeval::["{backend}" == "html5"]',
+            "====",
+            "Example",
+            "====",
+            "endif::[]",
+        ]
+        self.assertEqual(self.rule.check(content), [])
+
+    def test_preprocessor_directive_does_not_hide_glued_text(self):
+        """
+        Given text, a directive and a block without any blank line
+        When the block spacing rule is checked
+        Then both missing blank lines are still reported
+        Because the directive lines vanish and the text touches the block
+        """
+        content = [
+            "Some text",
+            "ifdef::showhelp[]",
+            "****",
+            "Help text.",
+            "****",
+            "endif::showhelp[]",
+            "More text",
+        ]
+        findings = self.rule.check(content)
+        self.assertEqual(
+            [(f.position.line, f.message) for f in findings],
+            [
+                (3, "Block should be preceded by a blank line"),
+                (7, "Block should be followed by a blank line"),
+            ],
+        )
+
+    def test_single_line_conditional_is_content(self):
+        """
+        Given a single-line conditional with text directly before a block
+        When the block spacing rule is checked
+        Then the missing blank line is reported
+        Because ifdef::attr[text] renders its text
+        """
+        content = ["ifdef::showhelp[Inline help text]", "----", "code", "----"]
+        findings = self.rule.check(content)
+        self.assertEqual(len(findings), 1)
+        self.assertIn("preceded by", findings[0].message)
+
+    def test_line_comment_after_block(self):
+        """
+        Given a tagged region that ends directly after a table
+        When the block spacing rule is checked
+        Then no findings should be reported (issue #77)
+        """
+        content = [
+            "//tag::table[]",
+            "|===",
+            "| a | b",
+            "|===",
+            "//end::table[]",
+            "",
+            "More text",
+        ]
+        self.assertEqual(self.rule.check(content), [])
+
+    def test_comment_between_block_and_paragraph(self):
+        """
+        Given a block, a line comment and then a paragraph
+        When the block spacing rule is checked
+        Then the missing blank line is reported on the paragraph line
+        """
+        content = ["----", "code", "----", "// note", "Some text"]
+        findings = self.rule.check(content)
+        self.assertEqual(
+            [(f.position.line, f.message, f.context) for f in findings],
+            [(5, "Block should be followed by a blank line", "Some text")],
+        )
+
+    def test_nested_delimited_blocks(self):
+        """
+        Given an admonition block directly inside a sidebar block
+        When the block spacing rule is checked
+        Then no findings should be reported (issue #77)
+        """
+        content = ["****", "[NOTE]", "====", "Inner block.", "====", "****"]
+        self.assertEqual(self.rule.check(content), [])
+
+    def test_nested_block_inside_directives(self):
+        """
+        Given a nested block wrapped in directives inside its parent
+        When the block spacing rule is checked
+        Then no findings should be reported (issue #77)
+        """
+        content = [
+            "****",
+            "ifdef::showhelp[]",
+            "----",
+            "code",
+            "----",
+            "endif::showhelp[]",
+            "****",
+        ]
+        self.assertEqual(self.rule.check(content), [])
+
+    def test_adjacent_blocks_are_still_reported(self):
+        """
+        Given two sibling blocks without a blank line between them
+        When the block spacing rule is checked
+        Then both sides of the missing blank line are reported
+        Because the second block is not nested in the first
+        """
+        content = ["****", "a", "****", "----", "b", "----"]
+        findings = self.rule.check(content)
+        self.assertEqual(
+            [(f.position.line, f.message) for f in findings],
+            [
+                (4, "Block should be followed by a blank line"),
+                (4, "Block should be preceded by a blank line"),
+            ],
+        )
+
+    def test_issue_77_reproduction(self):
+        """
+        Given the document from issue #77
+        When the block spacing rule is checked
+        Then no findings should be reported
+        """
+        content = [
+            "= Document",
+            "",
+            "== Preprocessor conditional around a block",
+            "",
+            "ifdef::showhelp[]",
+            "[NOTE]",
+            "====",
+            "Help text.",
+            "====",
+            "endif::showhelp[]",
+            "",
+            "== Line comment after a block",
+            "",
+            "//tag::table[]",
+            "|===",
+            "| a | b",
+            "|===",
+            "//end::table[]",
+            "",
+            "== Nested delimited blocks",
+            "",
+            "****",
+            "[NOTE]",
+            "====",
+            "Inner block.",
+            "====",
+            "****",
+        ]
+        self.assertEqual(self.rule.check(content), [])
+
 
 if __name__ == "__main__":
     unittest.main()

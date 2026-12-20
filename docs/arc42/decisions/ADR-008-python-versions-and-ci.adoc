@@ -1,0 +1,82 @@
+= ADR-008-python-versions-and-ci.adoc - Python Versions and CI Decision
+
+== ADR 8: Python Versions and CI
+
+=== Status
+
+Accepted (2026-12-19)
+
+=== Context
+
+The package promised Python 3.8+.
+CI tested one version, Python 3.9, on the runner image `ubuntu-latest`, and installed Black and flake8 without a version.
+
+By December 2026 `ubuntu-latest` had become Ubuntu 26.04.
+That image offers Python 3.10 to 3.15, so three CI jobs failed in "Set up Python" on every pull request.
+Two choices nobody had made caused this: the runner image chose the Python version, and the Python version chose the Black release.
+Black 25 and Black 26 format the same file differently, so the same commit could pass or fail.
+
+Python 3.8, 3.9 and 3.10 no longer receive security fixes.
+
+=== Decision
+
+We name every version CI depends on.
+
+. The minimum Python version is 3.11, the oldest version that is both maintained and available on the runner.
+. The tests run on a matrix of the oldest and the newest supported Python version (3.11 and 3.15).
+. Black and flake8 are pinned to exact versions in the `lint` extra of `pyproject.toml`.
+The lint jobs run once, on one named Python version.
+
+=== Alternatives
+
+The matrix compares each option with option A (`+` better, `0` equal, `-` worse).
+
+[cols="3,1,1,1"]
+|===
+|Criterion |A: pin the runner to `ubuntu-24.04` |B: move all jobs to Python 3.12 |C: matrix, pinned tools, Python 3.11+
+
+|Time until an outside change breaks CI again
+|0
+|+
+|+
+
+|Same commit, same lint result
+|0
+|0
+|+
+
+|The promised Python range is tested
+|0
+|-
+|+
+
+|Users on old Python versions can still install
+|0
+|0
+|-
+
+|Maintenance effort
+|0
+|0
+|-
+
+|Sum
+|0
+|0
+|+1
+|===
+
+Option A keeps a Python version without security fixes and lasts until GitHub retires the image.
+Option B tests a version far above the promised minimum.
+Option C costs reach and upkeep, and removes the cause.
+
+=== Consequences
+
+* *Positive*
+** A new runner image cannot change which Python or which Black CI uses
+** The metadata promises only what CI tests
+** A formatting change shows up in the commit that raises the Black version
+* *Negative*
+** Users on Python 3.8, 3.9 and 3.10 must stay on an older release
+** The pinned versions do not rise by themselves
+** When a Python version is released or retired, three places change together: the matrix in `run-tests-and-lint.yml`, and `requires-python` and the classifiers in `pyproject.toml` and `setup.py`

@@ -1,5 +1,5 @@
 # Dockerfile for AsciiDoc Linter
-FROM python:3.9-slim
+FROM python:3.13-slim
 
 LABEL org.opencontainers.image.source="https://github.com/docToolchain/asciidoc-linter"
 LABEL org.opencontainers.image.description="A linter for AsciiDoc files"

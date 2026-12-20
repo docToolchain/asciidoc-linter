@@ -4,6 +4,14 @@ import os
 import re
 from typing import List, Dict, Any, Union
 from .base import Rule, Finding, Severity, Position, mask_verbatim_blocks
+from ..inline import find_passthrough_spans, is_inside
+
+# Inline image macro: image:target[attributes]. As in Asciidoctor, the target
+# starts with a character other than a colon, a space or a bracket and the
+# attribute list is required, so prose ("One image: 18 ms") and the block form
+# quoted inside a line (image::target[]) do not match. A leading backslash
+# escapes the macro.
+INLINE_IMAGE_PATTERN = re.compile(r"(?<!\\)image:([^:\s\[](?:[^\[]*[^\s\[])?)\[(.*?)\]")
 
 
 class ImageAttributesRule(Rule):
@@ -160,10 +168,13 @@ class ImageAttributesRule(Rule):
             findings.extend(self._check_attributes(attributes, "block", path))
             return findings
 
-        # Check for inline images
-        for inline_match in re.finditer(r"image:([^[]+)(?:\[(.*?)\])?", line_content):
+        # Check for inline images; a macro inside a passthrough is literal text
+        passthrough_spans = find_passthrough_spans(line_content)
+        for inline_match in INLINE_IMAGE_PATTERN.finditer(line_content):
+            if is_inside(inline_match.start(), passthrough_spans):
+                continue
             path = inline_match.group(1)
-            attributes = self._parse_attributes(inline_match.group(2) or "")
+            attributes = self._parse_attributes(inline_match.group(2))
 
             findings.extend(self._check_image_path(path))
             findings.extend(self._check_attributes(attributes, "inline", path))

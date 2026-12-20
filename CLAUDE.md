@@ -13,7 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 AsciiDoc Linter is a Python-based CLI tool for checking AsciiDoc files for common issues and style violations. Part of the docToolchain project.
 
 **Version:** 0.1.0
-**Python:** 3.8+
+**Python:** 3.11+
 
 ## Common Commands
 
@@ -43,7 +43,7 @@ python -m black .
 python -m flake8 .
 
 # Install package locally
-pip install -e ".[test]"
+pip install -e ".[test,lint]"
 
 # Run the linter
 asciidoc-linter document.adoc
@@ -61,6 +61,7 @@ asciidoc-linter --format json document.adoc
 - **linter.py**: `AsciiDocLinter` class orchestrates parsing and rule checking, supports YAML config
 - **parser.py**: `AsciiDocParser` creates internal representation (`Header`, `CodeBlock`, `Table` elements)
 - **reporter.py**: Output formatters (`ConsoleReporter`, `JsonReporter`, `HtmlReporter`) and `LintReport` container
+- **blocks.py**, **lists.py**, **inline.py**: Shared recognisers for AsciiDoc context (verbatim blocks, list lines, inline passthroughs and monospace). Rules use them instead of matching raw lines on their own
 
 ### Rules System (`asciidoc_linter/rules/`)
 
@@ -93,12 +94,13 @@ self.create_finding(
 
 - Formatter: Black (line length 88)
 - Linter: flake8 (ignores E203, W503, E501)
+- Both are pinned to exact versions in the `lint` extra of `pyproject.toml`; CI installs exactly these
 - Test coverage target: 90%+
 
 ## CI Pipeline
 
 GitHub Actions runs on push/PR:
-- `run_tests`: pytest
+- `run_tests`: pytest on the oldest and the newest supported Python (matrix in `run-tests-and-lint.yml`)
 - `run_black`: formatting check
 - `run_flake8`: linting
 - `self_test_readme`: lints README.adoc with the tool itself

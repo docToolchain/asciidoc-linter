@@ -8,9 +8,9 @@
 |===
 |Constraint |Description |Background
 
-|Python 3.8+
-|The system must run on Python 3.8 or higher
-|Need for modern language features and type hints
+|Python 3.11+
+|The system must run on Python 3.11 or higher
+|Oldest Python version that still receives security fixes and that CI can test (see ADR 8)
 
 |Platform Independence
 |Must run on Windows, Linux, and macOS

@@ -459,6 +459,34 @@ class TestWhitespaceRule(unittest.TestCase):
             f"{[f.message for f in findings]}",
         )
 
+    def test_description_list_term_not_flagged_as_list_marker(self):
+        """
+        Given description-list terms that start with *, - or --
+        When the whitespace rule is checked
+        Then no findings should be reported (issue #80)
+        Because a line that ends its term with :: is not a list item
+        """
+        # Given: Cockburn extension markers and CLI options as terms
+        content = [
+            "Extensions::",
+            "*a. The writer cancels:::",
+            ". The editor keeps the draft.",
+            "",
+            "-v:: Verbose output",
+            "--help:: Show help",
+        ]
+
+        # When: We check the document for whitespace issues
+        findings = self.rule.check(content)
+
+        # Then: No findings should be reported
+        self.assertEqual(
+            findings,
+            [],
+            f"Description-list terms should not be flagged, got: "
+            f"{[f.message for f in findings]}",
+        )
+
     def test_valid_list_markers_not_flagged(self):
         """
         Given a document with valid list markers (with spaces)

@@ -292,6 +292,65 @@ class TestCodeBlockSkipping:
         assert "## " in findings[1].message
 
 
+class TestInlineCodeSkipping:
+    """Tests for skipping Markdown that is quoted as inline code (issue #82)."""
+
+    def test_skips_markdown_image_in_inline_code(self, rule):
+        """Test that a Markdown image between backticks is not flagged."""
+        content = ["Markdown:: An image is `![alt](path)` in the file itself."]
+        findings = rule.check(content)
+
+        assert findings == []
+
+    def test_skips_markdown_link_in_inline_code(self, rule):
+        """Test that a Markdown link between backticks is not flagged."""
+        content = ["Markdown:: A link is `[text](url)` in the file itself."]
+        findings = rule.check(content)
+
+        assert findings == []
+
+    def test_skips_image_and_link_quoted_on_one_line(self, rule):
+        """Test that two quoted patterns on one line are both skipped."""
+        content = ["An image is `![alt](path)` and a link is `[text](url)`."]
+        findings = rule.check(content)
+
+        assert findings == []
+
+    def test_skips_markdown_in_passthrough(self, rule):
+        """Test that Markdown inside inline passthroughs is not flagged."""
+        content = [
+            "A link is +[text](url)+ in Markdown.",
+            "A link is `+[text](url)+` in Markdown.",
+            "An image is pass:[![alt](path)] in Markdown.",
+        ]
+        findings = rule.check(content)
+
+        assert findings == []
+
+    def test_detects_link_with_code_as_text(self, rule):
+        """Test that a link whose text is inline code is still flagged."""
+        content = ["See [`config.yml`](conf/config.yml) for details."]
+        findings = rule.check(content)
+
+        assert len(findings) == 1
+        assert "'[`config.yml`](conf/config.yml)'" in findings[0].message
+
+    def test_detects_markdown_next_to_inline_code(self, rule):
+        """Test that Markdown outside the backticks is still flagged."""
+        content = ["Run `make`, read [the guide](guide.md), see ![shot](shot.png)."]
+        findings = rule.check(content)
+
+        assert len(findings) == 2
+
+    def test_detects_link_after_the_same_quoted_link(self, rule):
+        """Test that only the quoted copy of a link is skipped."""
+        content = ["`[a](b)` is the Markdown form of [a](b)."]
+        findings = rule.check(content)
+
+        assert len(findings) == 1
+        assert findings[0].position.column == 34
+
+
 class TestIntegration:
     """Integration tests with mixed content."""
 

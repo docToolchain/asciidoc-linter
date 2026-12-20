@@ -32,3 +32,7 @@ include::decisions/ADR-006-severity-standardization.adoc[leveloffset=+2]
 === ADR 7: Rule Registry Enhancement
 
 include::decisions/ADR-007-rule-registry-enhancement.adoc[leveloffset=+2]
+
+=== ADR 8: Python Versions and CI
+
+include::decisions/ADR-008-python-versions-and-ci.adoc[leveloffset=+2]

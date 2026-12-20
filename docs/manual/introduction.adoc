@@ -44,7 +44,7 @@ As part of the docToolchain project (https://doctoolchain.org), it integrates we
 |Component |Description
 
 |Language
-|Python 3.8+
+|Python 3.11+
 
 |Testing
 |unittest framework
@@ -60,7 +60,7 @@ As part of the docToolchain project (https://doctoolchain.org), it integrates we
 
 === Prerequisites
 
-* Python 3.8 or higher
+* Python 3.11 or higher
 * Git (for installation)
 
 === Installation

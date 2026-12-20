@@ -9,6 +9,7 @@ import re
 from typing import List, Union
 from .base import Rule, Finding, Severity, Position
 from ..blocks import find_code_block_content_lines
+from ..inline import Span, find_monospace_spans, find_passthrough_spans, is_inside
 
 
 class MarkdownSyntaxRule(Rule):
@@ -145,10 +146,21 @@ class MarkdownSyntaxRule(Rule):
             return findings
 
         # Find all Markdown links, but exclude image syntax (handled separately)
-        # First, temporarily remove image syntax to avoid matching the link part
-        line_without_images = re.sub(r"!\[[^\]]*\]\([^)]+\)", "", line)
+        # First, temporarily remove image syntax to avoid matching the link part.
+        # A quoted image stays, so the quote around it keeps its shape.
+        quoted_spans = self._find_quoted_spans(line)
+        line_without_images = self.MARKDOWN_IMAGE_PATTERN.sub(
+            lambda image: (
+                image.group() if is_inside(image.start(), quoted_spans) else ""
+            ),
+            line,
+        )
 
+        # Removing the images shifts the offsets, so locate the quotes again
+        quoted_spans = self._find_quoted_spans(line_without_images)
         for match in self.MARKDOWN_LINK_PATTERN.finditer(line_without_images):
+            if is_inside(match.start(), quoted_spans):
+                continue
             text = match.group(1)
             url = match.group(2)
             column = match.start() + 1
@@ -176,7 +188,10 @@ class MarkdownSyntaxRule(Rule):
         if re.search(r"image::?[^\[]+\[", line):
             return findings
 
+        quoted_spans = self._find_quoted_spans(line)
         for match in self.MARKDOWN_IMAGE_PATTERN.finditer(line):
+            if is_inside(match.start(), quoted_spans):
+                continue
             alt = match.group(1)
             path = match.group(2)
             column = match.start() + 1
@@ -195,6 +210,13 @@ class MarkdownSyntaxRule(Rule):
             )
 
         return findings
+
+    @staticmethod
+    def _find_quoted_spans(line: str) -> List[Span]:
+        """Return the spans where the author quotes text: monospace (`text`)
+        and inline passthroughs (+text+). Markdown there is an example, not
+        markup (#82)."""
+        return find_monospace_spans(line) + find_passthrough_spans(line)
 
     def _check_markdown_code_fence(self, line: str, line_number: int) -> List[Finding]:
         """Check for Markdown-style code fences."""

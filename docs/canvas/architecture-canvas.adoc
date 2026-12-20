@@ -81,7 +81,7 @@ Strategic:
 
 .3+a| *Technologies*
 
-* Python 3.8+
+* Python 3.11+
 * unittest framework
 * AsciiDoc parser
 * YAML/JSON for configuration

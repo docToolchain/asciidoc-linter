@@ -217,7 +217,11 @@
             </li>
 
             <li class="nav-item mr-4 mb-2 mb-lg-0">
-                <a class="nav-link " href="../canvas/architecture-canvas.html"><span>canvas</span></a>
+                <a class="nav-link " href="../arc42/index.html"><span>arc42</span></a>
+            </li>
+
+            <li class="nav-item mr-4 mb-2 mb-lg-0">
+                <a class="nav-link active" href="../manual/index.html"><span>manual</span></a>
             </li>
 
             <li class="nav-item mr-4 mb-2 mb-lg-0">
@@ -225,11 +229,7 @@
             </li>
 
             <li class="nav-item mr-4 mb-2 mb-lg-0">
-                <a class="nav-link " href="../arc42/index.html"><span>arc42</span></a>
-            </li>
-
-            <li class="nav-item mr-4 mb-2 mb-lg-0">
-                <a class="nav-link active" href="../manual/index.html"><span>manual</span></a>
+                <a class="nav-link " href="../canvas/architecture-canvas.html"><span>canvas</span></a>
             </li>
 
         </ul>
@@ -589,486 +589,548 @@ This rule checks that blocks are properly separated from surrounding content wit
 </div>
 </div>
 <div class="paragraph">
-<p>=== Whitespace Rules</p>
+<p>===== Lines a Block May Touch</p>
 </div>
 <div class="paragraph">
-<p>==== WS001: Whitespace Usage</p>
+<p>A block needs no blank line next to these lines:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>A section title.</p>
+</li>
+<li>
+<p>The delimiter of an enclosing block, so blocks may be nested directly.</p>
+</li>
+<li>
+<p>A list continuation (<code>+</code>). After a block that is attached to a list item, the next list item may follow directly.</p>
+</li>
+</ul>
 </div>
 <div class="paragraph">
-<p>Ensures proper whitespace usage throughout the document.</p>
+<p>The rule looks past these lines and checks the line behind them:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Block attribute lines (<code>[source]</code>) and block titles (<code>.Title</code>) before a block.</p>
+</li>
+<li>
+<p>Line comments (<code>// &#8230;&#8203;</code>, <code>//end::tag[]</code>) before and after a block.</p>
+</li>
+<li>
+<p>Conditional preprocessor directives on a line of their own (<code>ifdef::attr[]</code>, <code>ifndef::attr[]</code>, <code>ifeval::[&#8230;&#8203;]</code>, <code>endif::[]</code>) before and after a block. Asciidoctor resolves them before it parses blocks.</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="title">Valid Without Blank Lines</div>
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="asciidoc">ifdef::showhelp[]
+[NOTE]</code></pre>
+</div>
+</div>
+</div>
 </div>
 <div class="paragraph">
-<p>===== Checks Performed</p>
+<p>Help text.</p>
+</div>
+<div class="exampleblock">
+<div class="content">
+<div class="paragraph">
+<p>endif::showhelp[]</p>
 </div>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p><strong>Consecutive Empty Lines</strong>: No more than one consecutive empty line</p>
+<p>Create a file:</p>
+<div class="literalblock">
+<div class="content">
+<pre>== Title</pre>
+</div>
+</div>
 </li>
 <li>
-<p><strong>List Marker Spacing</strong>: Proper space after list markers (*, -, .)</p>
-</li>
-<li>
-<p><strong>Admonition Block Spacing</strong>: Blank line before admonition blocks</p>
-</li>
-<li>
-<p><strong>Trailing Whitespace</strong>: No trailing spaces at end of lines</p>
-</li>
-<li>
-<p><strong>Tab Usage</strong>: No tabs (use spaces instead)</p>
-</li>
-<li>
-<p><strong>Section Title Spacing</strong>: Blank lines around section titles</p>
+<p>Run the tool.</p>
 </li>
 </ol>
 </div>
+<div class="listingblock">
+<div class="content">
+<pre>=== Whitespace Rules
+
+==== WS001: Whitespace Usage
+
+Ensures proper whitespace usage throughout the document.
+
+===== Checks Performed
+
+1. *Consecutive Empty Lines*: No more than one consecutive empty line
+2. *List Marker Spacing*: Proper space after list markers (*, -, .)
+3. *Admonition Block Spacing*: Blank line before admonition blocks
+4. *Trailing Whitespace*: No trailing spaces at end of lines
+5. *Tab Usage*: No tabs (use spaces instead)
+6. *Section Title Spacing*: Blank lines around section titles
+
+===== Examples
+
+.Valid Whitespace Usage
+[source,asciidoc]</pre>
+</div>
+</div>
 <div class="paragraph">
-<p>===== Examples</p>
+<p>== Document Title</p>
+</div>
+<div class="paragraph">
+<p>=== Section Title</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>List item 1</p>
+</li>
+<li>
+<p>List item 2</p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<div class="title">Note</div>
+</td>
+<td class="content">
+This is a note.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Some text here.</p>
 </div>
 <div class="listingblock">
-<div class="title">Valid Whitespace Usage</div>
 <div class="content">
-<pre class="prettyprint highlight"><code data-lang="asciidoc">== Document Title
-
-=== Section Title
-
-* List item 1
-* List item 2
-
-NOTE: This is a note.
-
-Some text here.</code></pre>
+<pre>.Invalid Whitespace Usage
+[source,asciidoc]</pre>
 </div>
 </div>
-<div class="listingblock">
-<div class="title">Invalid Whitespace Usage</div>
-<div class="content">
-<pre class="prettyprint highlight"><code data-lang="asciidoc">== Document Title
+<div class="paragraph">
+<p>== Document Title
 === Section Title     // Missing blank line before
 *Invalid list item   // Missing space after marker
 NOTE: Invalid note   // Missing blank line before
 Some text here  // Trailing spaces
-	Tabbed line      // Tab instead of spaces
-
-
-Extra blank line     // Too many blank lines</code></pre>
-</div>
+	Tabbed line      // Tab instead of spaces</p>
 </div>
 <div class="paragraph">
-<p>=== Image Rules</p>
-</div>
-<div class="paragraph">
-<p>==== IMG001: Image Attributes</p>
-</div>
-<div class="paragraph">
-<p>Verifies image attributes and file references.</p>
-</div>
-<div class="paragraph">
-<p>===== Description</p>
-</div>
-<div class="paragraph">
-<p>This rule checks:
-1. All images have alt text 2. Referenced local images exist 3. Block images have titles 4. Image attributes are properly formatted</p>
-</div>
-<div class="paragraph">
-<p>===== Examples</p>
-</div>
-<div class="listingblock">
-<div class="title">Valid Image Usage</div>
-<div class="content">
-<pre class="prettyprint highlight"><code data-lang="asciidoc">// Inline image with alt text
-image:icon.png[Icon]
-
-// Block image with title and alt text
-.Figure 1: System Architecture
-image::diagram.png[Architecture Diagram]
-
-// External image with alt text
-image:https://example.com/img.png[Example Image]</code></pre>
-</div>
-</div>
-<div class="listingblock">
-<div class="title">Invalid Image Usage</div>
-<div class="content">
-<pre class="prettyprint highlight"><code data-lang="asciidoc">// Missing alt text
-image:icon.png[]
-
-// Missing title for block image
-image::diagram.png[Diagram]
-
-// Non-existent local file
-image::missing.png[Missing Image]</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>=== Format Rules</p>
-</div>
-<div class="paragraph">
-<p>==== FMT004: Markdown Syntax Detection</p>
-</div>
-<div class="paragraph">
-<p>Detects Markdown-style syntax in AsciiDoc files and suggests AsciiDoc alternatives.</p>
-</div>
-<div class="paragraph">
-<p>===== Description</p>
-</div>
-<div class="paragraph">
-<p>This rule is particularly useful for documents generated by LLMs that may accidentally use Markdown syntax instead of AsciiDoc.
-It detects common Markdown patterns and provides suggestions for the correct AsciiDoc equivalent.</p>
-</div>
-<div class="paragraph">
-<p>===== Detected Patterns</p>
-</div>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 25%;">
-<col style="width: 25%;">
-<col style="width: 50%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Markdown Syntax</th>
-<th class="tableblock halign-left valign-top">AsciiDoc Equivalent</th>
-<th class="tableblock halign-left valign-top">Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code># Heading</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>= Heading</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Markdown headings (# through <mark><mark></mark></mark>)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>[text](url)</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code><a href="url">text</a></code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Markdown links</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>![alt](path)</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>image::path[alt]</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Markdown images</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">```language</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>[source,language]</code> + <code>----</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Markdown code fences</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>&gt; quote</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>[quote]</code> block or <code><em>__</em></code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Markdown blockquotes</p></td>
-</tr>
-</tbody>
-</table>
-<div class="paragraph">
-<p>===== Examples</p>
-</div>
-<div class="listingblock">
-<div class="title">Markdown Syntax (will be flagged)</div>
-<div class="content">
-<pre class="prettyprint highlight"><code data-lang="asciidoc"># This is a Markdown Heading
-
-Check out [this link](https://example.com) for more info.
-
-![Screenshot](images/screenshot.png)
-
-&gt; This is a quoted text
-
-```python
-print("Hello")
-```</code></pre>
-</div>
-</div>
-<div class="listingblock">
-<div class="title">AsciiDoc Equivalent (correct)</div>
-<div class="content">
-<pre class="prettyprint highlight"><code data-lang="asciidoc">== This is an AsciiDoc Heading
-
-Check out link:https://example.com[this link] for more info.
-
-image::images/screenshot.png[Screenshot]
-
-[quote]
-____
-This is a quoted text
-____
-
-[source,python]</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>print("Hello")</p>
+<p>Extra blank line     // Too many blank lines</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre></pre>
+<pre>===== List Markers and Description Lists
+
+A description-list term may start with `*`, `-` or `.`.
+The rule does not report it as a list item with a missing space:
+
+[source,asciidoc]</pre>
 </div>
-</div>
-<div class="paragraph">
-<p>=== Planned Rules</p>
-</div>
-<div class="paragraph">
-<p>==== TABLE001: Table Formatting (Planned)</p>
-</div>
-<div class="paragraph">
-<p>Will check table formatting consistency:
-* Column alignment
-* Header row presence
-* Cell content formatting</p>
-</div>
-<div class="paragraph">
-<p>==== LINK001: Link Verification (Planned)</p>
-</div>
-<div class="paragraph">
-<p>Will verify:
-* Internal cross-references
-* External link validity
-* Anchor definitions</p>
-</div>
-<div class="paragraph">
-<p>==== FMT001: Explicit Numbered List Detection</p>
-</div>
-<div class="paragraph">
-<p>Detects explicit numbered lists (1., 2., etc.) and suggests using AsciiDoc dot-syntax (.).</p>
-</div>
-<div class="paragraph">
-<p>===== Description</p>
-</div>
-<div class="paragraph">
-<p>This rule is particularly useful for documents generated by LLMs that may accidentally use explicit numbered lists instead of AsciiDoc&#8217;s auto-numbering syntax.</p>
-</div>
-<div class="paragraph">
-<p>Explicit numbering is problematic because:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>It doesn&#8217;t auto-renumber when items are added/removed</p>
-</li>
-<li>
-<p>It&#8217;s not semantic AsciiDoc</p>
-</li>
-<li>
-<p>It creates maintenance burden</p>
-</li>
-</ul>
-</div>
-<div class="paragraph">
-<p>===== Examples</p>
-</div>
-<div class="listingblock">
-<div class="title">Explicit Numbered List (will be flagged)</div>
-<div class="content">
-<pre class="prettyprint highlight"><code data-lang="asciidoc">1. First step
-2. Second step
-3. Third step</code></pre>
-</div>
-</div>
-<div class="listingblock">
-<div class="title">AsciiDoc Equivalent (correct)</div>
-<div class="content">
-<pre class="prettyprint highlight"><code data-lang="asciidoc">. First step
-. Second step
-. Third step</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>===== Edge Cases</p>
-</div>
-<div class="paragraph">
-<p>The rule correctly ignores:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>Decimal numbers like <code>1.5 kg</code> or <code>Version 2.0</code></p>
-</li>
-<li>
-<p>Numbers followed by dot without space: <code>Chapter 1.Introduction</code></p>
-</li>
-<li>
-<p>Content inside code blocks (----), literal blocks (&#8230;&#8203;.), and passthrough blocks ()</p>
-</li>
-</ul>
-</div>
-<div class="paragraph">
-<p>==== FMT002: Non-Semantic Definition List Detection</p>
 </div>
 <div class="dlist">
 <dl>
-<dt class="hdlist1">Detects non-semantic definition list patterns and suggests using AsciiDoc `Term</dt>
+<dt class="hdlist1">-v</dt>
 <dd>
-<p>Definition` syntax.</p>
+<p>Verbose output</p>
+<div class="dlist">
+<dl>
+<dt class="hdlist1">*a. The writer cancels</dt>
+</dl>
+</div>
 </dd>
 </dl>
 </div>
-<div class="paragraph">
-<p>===== Description</p>
-</div>
-<div class="paragraph">
-<p>This rule is particularly useful for documents generated by LLMs that may create "fake" definition lists using formatting hacks instead of proper AsciiDoc Definition List syntax.</p>
-</div>
-<div class="paragraph">
-<p>Non-semantic patterns are problematic because:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>Definition Lists are semantic markup that render properly in all output formats</p>
-</li>
-<li>
-<p>They&#8217;re accessible (screen readers understand them)</p>
-</li>
-<li>
-<p>LLM-generated docs often use bold/italic hacks that lose semantics</p>
-</li>
-</ul>
-</div>
-<div class="paragraph">
-<p>===== Detected Patterns</p>
-</div>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 50%;">
-<col style="width: 50%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Non-Semantic Pattern</th>
-<th class="tableblock halign-left valign-top">Should Be</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code><strong>Term</strong>: definition</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Term:: definition</code></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code><strong>Term</strong>: definition</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Term:: definition</code></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>- <strong>Term</strong>: definition</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Term:: definition</code></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>* <strong>Term</strong>: definition</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Term:: definition</code></p></td>
-</tr>
-</tbody>
-</table>
-<div class="paragraph">
-<p>===== Examples</p>
-</div>
 <div class="listingblock">
-<div class="title">Non-Semantic Patterns (will be flagged)</div>
 <div class="content">
-<pre class="prettyprint highlight"><code data-lang="asciidoc">*API*: Application Programming Interface
-**REST**: Representational State Transfer
-- *HTTP*: Hypertext Transfer Protocol</code></pre>
-</div>
-</div>
-<div class="listingblock">
-<div class="title">AsciiDoc Equivalent (correct)</div>
-<div class="content">
-<pre class="prettyprint highlight"><code data-lang="asciidoc">API:: Application Programming Interface
-REST:: Representational State Transfer
-HTTP:: Hypertext Transfer Protocol</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>===== Edge Cases</p>
-</div>
-<div class="paragraph">
-<p>The rule correctly ignores:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>Proper AsciiDoc definition lists (<code>Term::</code>)</p>
-</li>
-<li>
-<p>Inline bold text with colon in sentences</p>
-</li>
-<li>
-<p>AsciiDoc attributes (<code>:icons: font</code>)</p>
-</li>
-<li>
-<p>Content inside code blocks</p>
-</li>
-</ul>
-</div>
-<div class="paragraph">
-<p>==== FMT003: Counter Syntax in Title Detection</p>
-</div>
-<div class="paragraph">
-<p>Detects <code>1</code> usage in section titles and suggests reviewing if counters are really needed.</p>
-</div>
-<div class="paragraph">
-<p>===== Description</p>
-</div>
-<div class="paragraph">
-<p>This rule is particularly useful for documents generated by LLMs that may use counter syntax in section titles unnecessarily.</p>
-</div>
-<div class="paragraph">
-<p>Counter syntax in titles is often problematic because:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>Simple sequential sections don&#8217;t need explicit counters</p>
-</li>
-<li>
-<p>Counter state can be confusing across includes</p>
-</li>
-<li>
-<p>LLMs often mimic numbered headings from other formats unnecessarily</p>
-</li>
-</ul>
-</div>
-<div class="paragraph">
-<p>===== Examples</p>
-</div>
-<div class="listingblock">
-<div class="title">Counter in Titles (will be flagged)</div>
-<div class="content">
-<pre class="prettyprint highlight"><code data-lang="asciidoc">=== Phase {counter:phase}
-==== Step {counter:step}: Configuration
-=== {counter:section} Overview</code></pre>
-</div>
-</div>
-<div class="listingblock">
-<div class="title">Alternatives (correct)</div>
-<div class="content">
-<pre class="prettyprint highlight"><code data-lang="asciidoc">=== Phase 1: Discovery
-=== Phase 2: Implementation
+<pre>=== Image Rules
 
-// Or use descriptive titles:
-=== Discovery Phase
-=== Implementation Phase</code></pre>
+==== IMG001: Image Attributes
+
+Verifies image attributes and file references.
+
+===== Description
+
+This rule checks:
+1. All images have alt text 2. Referenced local images exist 3. Block images have titles 4. Image attributes are properly formatted
+
+===== What Counts as an Inline Image
+
+The rule reads an inline image the way Asciidoctor does: `image:`, a target and an attribute list in square brackets.
+These lines contain no inline image and are not checked:
+
+[source,asciidoc]</pre>
 </div>
 </div>
 <div class="paragraph">
-<p>===== Edge Cases</p>
+<p>One image: 18 ms.                        // no target
+See image:diagram.png for details.       // no attribute list
+Write <code>image:icon.png[]</code> in the text.  // passthrough
+Write image:icon.png[] in the text.     // escaped</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>Plain backticks do not protect a macro.
+Asciidoctor substitutes macros in monospace text and renders the image, so the rule checks this line:
+
+[source,asciidoc]</pre>
+</div>
 </div>
 <div class="paragraph">
-<p>The rule correctly ignores:</p>
+<p>Write <code><span class="image"><img src="../images/icon.png" alt="icon"></span></code> in the text.    // an image inside monospace text</p>
 </div>
-<div class="ulist">
-<ul>
+<div class="listingblock">
+<div class="content">
+<pre>===== Examples
+
+.Valid Image Usage
+[source,asciidoc]</pre>
+</div>
+</div>
+<div class="paragraph">
+<p><span class="image"><img src="../images/icon.png" alt="Icon"></span></p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="../images/diagram.png" alt="Architecture Diagram">
+</div>
+<div class="title">Figure 1. Figure 1: System Architecture</div>
+</div>
+<div class="paragraph">
+<p><span class="image"><img src="https://example.com/img.png" alt="Example Image"></span></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>.Invalid Image Usage
+[source,asciidoc]</pre>
+</div>
+</div>
+<div class="paragraph">
+<p><span class="image"><img src="../images/icon.png" alt="icon"></span></p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="../images/diagram.png" alt="Diagram">
+</div>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="../images/missing.png" alt="Missing Image">
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>=== Format Rules
+
+==== FMT004: Markdown Syntax Detection
+
+Detects Markdown-style syntax in AsciiDoc files and suggests AsciiDoc alternatives.
+
+===== Description
+
+This rule is particularly useful for documents generated by LLMs that may accidentally use Markdown syntax instead of AsciiDoc.
+It detects common Markdown patterns and provides suggestions for the correct AsciiDoc equivalent.
+
+===== Detected Patterns
+
+[cols="1,1,2"]
+|===
+| Markdown Syntax | AsciiDoc Equivalent | Description
+
+| `# Heading`
+| `= Heading`
+| Markdown headings (# through ######)
+
+| `[text](url)`
+| `link:url[text]`
+| Markdown links
+
+| `![alt](path)`
+| `image::path[alt]`
+| Markdown images
+
+| +++```language+++
+| `[source,language]` + `----`
+| Markdown code fences
+
+| `&gt; quote`
+| `[quote]` block or `____`
+| Markdown blockquotes
+|===
+
+Markdown links and images that are quoted as inline code, such as `+[text](url)+`, or that stand inside an inline passthrough are not reported.
+
+===== Examples
+
+.Markdown Syntax (will be flagged)
+[source,asciidoc]</pre>
+</div>
+</div>
+<div class="paragraph">
+<p># This is a Markdown Heading</p>
+</div>
+<div class="paragraph">
+<p>Check out [this link](<a href="https://example.com" class="bare">https://example.com</a>) for more info.</p>
+</div>
+<div class="paragraph">
+<p>![Screenshot](images/screenshot.png)</p>
+</div>
+<div class="quoteblock">
+<blockquote>
+<div class="paragraph">
+<p>This is a quoted text</p>
+</div>
+</blockquote>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="python">print("Hello")</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>.AsciiDoc Equivalent (correct)
+[source,asciidoc]</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>== This is an AsciiDoc Heading</p>
+</div>
+<div class="paragraph">
+<p>Check out <a href="https://example.com">this link</a> for more info.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="../images/images/screenshot.png" alt="Screenshot">
+</div>
+</div>
+<div class="quoteblock">
+<blockquote>
+<div class="paragraph">
+<p>This is a quoted text</p>
+</div>
+</blockquote>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="python">print("Hello")</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>=== Planned Rules
+
+==== TABLE001: Table Formatting (Planned)
+
+Will check table formatting consistency:
+* Column alignment
+* Header row presence
+* Cell content formatting
+
+==== LINK001: Link Verification (Planned)
+
+Will verify:
+* Internal cross-references
+* External link validity
+* Anchor definitions
+
+==== FMT001: Explicit Numbered List Detection
+
+Detects explicit numbered lists (1., 2., etc.) and suggests using AsciiDoc dot-syntax (.).
+
+===== Description
+
+This rule is particularly useful for documents generated by LLMs that may accidentally use explicit numbered lists instead of AsciiDoc's auto-numbering syntax.
+
+Explicit numbering is problematic because:
+
+* It doesn't auto-renumber when items are added/removed
+* It's not semantic AsciiDoc
+* It creates maintenance burden
+
+===== Examples
+
+.Explicit Numbered List (will be flagged)
+[source,asciidoc]</pre>
+</div>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
 <li>
-<p>Counter syntax in regular content (not in section titles)</p>
+<p>First step</p>
 </li>
 <li>
-<p>Counter with format specifiers (<code>%02d</code>)</p>
+<p>Second step</p>
 </li>
 <li>
-<p><code></code> variant is also detected</p>
+<p>Third step</p>
+</li>
+</ol>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>.AsciiDoc Equivalent (correct)
+[source,asciidoc]</pre>
+</div>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>First step</p>
 </li>
 <li>
-<p>Content inside code blocks</p>
+<p>Second step</p>
 </li>
-</ul>
+<li>
+<p>Third step</p>
+</li>
+</ol>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>===== Edge Cases
+
+The rule correctly ignores:
+
+* Decimal numbers like `1.5 kg` or `Version 2.0`
+* Numbers followed by dot without space: `Chapter 1.Introduction`
+* Content inside code blocks (----), literal blocks (....), and passthrough blocks (++++)
+
+==== FMT002: Non-Semantic Definition List Detection
+
+Detects non-semantic definition list patterns and suggests using AsciiDoc `Term:: Definition` syntax.
+
+===== Description
+
+This rule is particularly useful for documents generated by LLMs that may create "fake" definition lists using formatting hacks instead of proper AsciiDoc Definition List syntax.
+
+Non-semantic patterns are problematic because:
+
+* Definition Lists are semantic markup that render properly in all output formats
+* They're accessible (screen readers understand them)
+* LLM-generated docs often use bold/italic hacks that lose semantics
+
+===== Detected Patterns
+
+[cols="1,1"]
+|===
+| Non-Semantic Pattern | Should Be
+
+| `*Term*: definition`
+| `Term:: definition`
+
+| `**Term**: definition`
+| `Term:: definition`
+
+| `- *Term*: definition`
+| `Term:: definition`
+
+| `* *Term*: definition`
+| `Term:: definition`
+|===
+
+===== Examples
+
+.Non-Semantic Patterns (will be flagged)
+[source,asciidoc]</pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>API</strong>: Application Programming Interface
+<strong>REST</strong>: Representational State Transfer
+- <strong>HTTP</strong>: Hypertext Transfer Protocol</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>.AsciiDoc Equivalent (correct)
+[source,asciidoc]</pre>
+</div>
+</div>
+<div class="dlist">
+<dl>
+<dt class="hdlist1">API</dt>
+<dd>
+<p>Application Programming Interface</p>
+</dd>
+<dt class="hdlist1">REST</dt>
+<dd>
+<p>Representational State Transfer</p>
+</dd>
+<dt class="hdlist1">HTTP</dt>
+<dd>
+<p>Hypertext Transfer Protocol</p>
+</dd>
+</dl>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>===== Edge Cases
+
+The rule correctly ignores:
+
+* Proper AsciiDoc definition lists (`Term::`)
+* Inline bold text with colon in sentences
+* AsciiDoc attributes (`:icons: font`)
+* Content inside code blocks
+
+==== FMT003: Counter Syntax in Title Detection
+
+Detects `{counter:...}` usage in section titles and suggests reviewing if counters are really needed.
+
+===== Description
+
+This rule is particularly useful for documents generated by LLMs that may use counter syntax in section titles unnecessarily.
+
+Counter syntax in titles is often problematic because:
+
+* Simple sequential sections don't need explicit counters
+* Counter state can be confusing across includes
+* LLMs often mimic numbered headings from other formats unnecessarily
+
+===== Examples
+
+.Counter in Titles (will be flagged)
+[source,asciidoc]</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>=== Phase 1
+==== Step 1: Configuration
+=== 1 Overview</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>.Alternatives (correct)
+[source,asciidoc]</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>=== Phase 1: Discovery
+=== Phase 2: Implementation</p>
+</div>
+<div class="paragraph">
+<p>=== Discovery Phase
+=== Implementation Phase</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>===== Edge Cases
+
+The rule correctly ignores:
+
+* Counter syntax in regular content (not in section titles)
+* Counter with format specifiers (`{counter:step:%02d}`)
+* `{counter2:name}` variant is also detected
+* Content inside code blocks</pre>
+</div>
 </div>
 </div>
 </div>

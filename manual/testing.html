@@ -217,7 +217,11 @@
             </li>
 
             <li class="nav-item mr-4 mb-2 mb-lg-0">
-                <a class="nav-link " href="../canvas/architecture-canvas.html"><span>canvas</span></a>
+                <a class="nav-link " href="../arc42/index.html"><span>arc42</span></a>
+            </li>
+
+            <li class="nav-item mr-4 mb-2 mb-lg-0">
+                <a class="nav-link active" href="../manual/index.html"><span>manual</span></a>
             </li>
 
             <li class="nav-item mr-4 mb-2 mb-lg-0">
@@ -225,11 +229,7 @@
             </li>
 
             <li class="nav-item mr-4 mb-2 mb-lg-0">
-                <a class="nav-link " href="../arc42/index.html"><span>arc42</span></a>
-            </li>
-
-            <li class="nav-item mr-4 mb-2 mb-lg-0">
-                <a class="nav-link active" href="../manual/index.html"><span>manual</span></a>
+                <a class="nav-link " href="../canvas/architecture-canvas.html"><span>canvas</span></a>
             </li>
 
         </ul>
@@ -651,33 +651,47 @@ pytest tests/system/</code></pre>
 <h4 id="_continuous_integration">.3.2. Continuous Integration</h4>
 <div class="sect4">
 <h5 id="_github_actions_workflow">GitHub Actions Workflow</h5>
+<div class="paragraph">
+<p>The workflow <code>.github/workflows/run-tests-and-lint.yml</code> runs on every push and pull request.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Job</th>
+<th class="tableblock halign-left valign-top">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>run_tests</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Runs pytest on the oldest and the newest supported Python version (3.11 and 3.15).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>run_black</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Checks the formatting with the pinned Black version.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>run_flake8</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Runs the pinned flake8 version.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>self_test_readme</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Installs the package and lints <code>README.adoc</code> with it.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The workflow names every Python version it uses, so a new runner image cannot change the result.
+<code>pyproject.toml</code> pins Black and flake8 to exact versions in the <code>lint</code> extra.
+Install the same tools locally:</p>
+</div>
 <div class="listingblock">
 <div class="content">
-<pre class="prettyprint highlight"><code data-lang="yaml">name: Test Suite
-on: [push, pull_request]
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python-version: [3.8, 3.9, "3.10"]
-    steps:
-      - uses: actions/checkout@v2
-      - name: Set up Python
-        uses: actions/setup-python@v2
-        with:
-          python-version: ${{ matrix.python-version }}
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
-      - name: Run tests
-        run: |
-          coverage run -m pytest
-          coverage report
-          coverage xml
-      - name: Upload coverage
-        uses: codecov/codecov-action@v2</code></pre>
+<pre class="prettyprint highlight"><code data-lang="bash">pip install -e ".[test,lint]"</code></pre>
 </div>
 </div>
 </div>

@@ -217,7 +217,11 @@
             </li>
 
             <li class="nav-item mr-4 mb-2 mb-lg-0">
-                <a class="nav-link " href="../canvas/architecture-canvas.html"><span>canvas</span></a>
+                <a class="nav-link active" href="../arc42/index.html"><span>arc42</span></a>
+            </li>
+
+            <li class="nav-item mr-4 mb-2 mb-lg-0">
+                <a class="nav-link " href="../manual/index.html"><span>manual</span></a>
             </li>
 
             <li class="nav-item mr-4 mb-2 mb-lg-0">
@@ -225,11 +229,7 @@
             </li>
 
             <li class="nav-item mr-4 mb-2 mb-lg-0">
-                <a class="nav-link active" href="../arc42/index.html"><span>arc42</span></a>
-            </li>
-
-            <li class="nav-item mr-4 mb-2 mb-lg-0">
-                <a class="nav-link " href="../manual/index.html"><span>manual</span></a>
+                <a class="nav-link " href="../canvas/architecture-canvas.html"><span>canvas</span></a>
             </li>
 
         </ul>
@@ -476,6 +476,11 @@
 <li><a href="#_adr_007_rule_registry_enhancement_adoc_rule_registry_enhancement_decision">ADR-007-rule-registry-enhancement.adoc - Rule Registry Enhancement Decision</a></li>
 </ul>
 </li>
+<li><a href="#_adr_8_python_versions_and_ci">ADR 8: Python Versions and CI</a>
+<ul class="sectlevel3">
+<li><a href="#_adr_008_python_versions_and_ci_adoc_python_versions_and_ci_decision">ADR-008-python-versions-and-ci.adoc - Python Versions and CI Decision</a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>
@@ -710,9 +715,9 @@ It helps teams maintain high-quality documentation by enforcing style rules and 
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Python 3.8+</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The system must run on Python 3.8 or higher</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Need for modern language features and type hints</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Python 3.11+</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The system must run on Python 3.11 or higher</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Oldest Python version that still receives security fixes and that CI can test (see ADR 8)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Platform Independence</p></td>
@@ -1022,7 +1027,7 @@ It helps teams maintain high-quality documentation by enforcing style rules and 
 <h3 id="_infrastructure_level_1"><a class="anchor" href="#_infrastructure_level_1"></a><a class="link" href="#_infrastructure_level_1">Infrastructure Level 1</a></h3>
 <div class="imageblock">
 <div class="content">
-<img src="../images/diag-64cd0742ddbe836946453973e9b80699.png" alt="Diagram" width="892" height="455">
+<img src="../images/diag-a2b7150ba5b9c58d2e166890251b882a.png" alt="Diagram" width="892" height="455">
 </div>
 </div>
 </div>
@@ -1926,6 +1931,161 @@ class TableProcessor:
 <div class="content">
 <img src="../images/decisions/rule-registration-flow.png" alt="Rule Registration Flow">
 </div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_adr_8_python_versions_and_ci"><a class="anchor" href="#_adr_8_python_versions_and_ci"></a><a class="link" href="#_adr_8_python_versions_and_ci">ADR 8: Python Versions and CI</a></h3>
+<div class="sect3">
+<h4 id="_adr_008_python_versions_and_ci_adoc_python_versions_and_ci_decision"><a class="anchor" href="#_adr_008_python_versions_and_ci_adoc_python_versions_and_ci_decision"></a><a class="link" href="#_adr_008_python_versions_and_ci_adoc_python_versions_and_ci_decision">ADR-008-python-versions-and-ci.adoc - Python Versions and CI Decision</a></h4>
+<div class="sect4">
+<h5 id="_adr_8_python_versions_and_ci_2"><a class="anchor" href="#_adr_8_python_versions_and_ci_2"></a><a class="link" href="#_adr_8_python_versions_and_ci_2">ADR 8: Python Versions and CI</a></h5>
+<div class="sect5">
+<h6 id="_status_8"><a class="anchor" href="#_status_8"></a><a class="link" href="#_status_8">Status</a></h6>
+<div class="paragraph">
+<p>Accepted (2026-12-19)</p>
+</div>
+</div>
+<div class="sect5">
+<h6 id="_context_8"><a class="anchor" href="#_context_8"></a><a class="link" href="#_context_8">Context</a></h6>
+<div class="paragraph">
+<p>The package promised Python 3.8+.
+CI tested one version, Python 3.9, on the runner image <code>ubuntu-latest</code>, and installed Black and flake8 without a version.</p>
+</div>
+<div class="paragraph">
+<p>By December 2026 <code>ubuntu-latest</code> had become Ubuntu 26.04.
+That image offers Python 3.10 to 3.15, so three CI jobs failed in "Set up Python" on every pull request.
+Two choices nobody had made caused this: the runner image chose the Python version, and the Python version chose the Black release.
+Black 25 and Black 26 format the same file differently, so the same commit could pass or fail.</p>
+</div>
+<div class="paragraph">
+<p>Python 3.8, 3.9 and 3.10 no longer receive security fixes.</p>
+</div>
+</div>
+<div class="sect5">
+<h6 id="_decision_8"><a class="anchor" href="#_decision_8"></a><a class="link" href="#_decision_8">Decision</a></h6>
+<div class="paragraph">
+<p>We name every version CI depends on.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>The minimum Python version is 3.11, the oldest version that is both maintained and available on the runner.</p>
+</li>
+<li>
+<p>The tests run on a matrix of the oldest and the newest supported Python version (3.11 and 3.15).</p>
+</li>
+<li>
+<p>Black and flake8 are pinned to exact versions in the <code>lint</code> extra of <code>pyproject.toml</code>.
+The lint jobs run once, on one named Python version.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect5">
+<h6 id="_alternatives"><a class="anchor" href="#_alternatives"></a><a class="link" href="#_alternatives">Alternatives</a></h6>
+<div class="paragraph">
+<p>The matrix compares each option with option A (<code>+</code> better, <code>0</code> equal, <code>-</code> worse).</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 16.6666%;">
+<col style="width: 16.6666%;">
+<col style="width: 16.6668%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Criterion</th>
+<th class="tableblock halign-left valign-top">A: pin the runner to <code>ubuntu-24.04</code></th>
+<th class="tableblock halign-left valign-top">B: move all jobs to Python 3.12</th>
+<th class="tableblock halign-left valign-top">C: matrix, pinned tools, Python 3.11+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Time until an outside change breaks CI again</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Same commit, same lint result</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The promised Python range is tested</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Users on old Python versions can still install</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Maintenance effort</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Sum</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+1</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Option A keeps a Python version without security fixes and lasts until GitHub retires the image.
+Option B tests a version far above the promised minimum.
+Option C costs reach and upkeep, and removes the cause.</p>
+</div>
+</div>
+<div class="sect5">
+<h6 id="_consequences_8"><a class="anchor" href="#_consequences_8"></a><a class="link" href="#_consequences_8">Consequences</a></h6>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Positive</strong></p>
+<div class="ulist">
+<ul>
+<li>
+<p>A new runner image cannot change which Python or which Black CI uses</p>
+</li>
+<li>
+<p>The metadata promises only what CI tests</p>
+</li>
+<li>
+<p>A formatting change shows up in the commit that raises the Black version</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><strong>Negative</strong></p>
+<div class="ulist">
+<ul>
+<li>
+<p>Users on Python 3.8, 3.9 and 3.10 must stay on an older release</p>
+</li>
+<li>
+<p>The pinned versions do not rise by themselves</p>
+</li>
+<li>
+<p>When a Python version is released or retired, three places change together: the matrix in <code>run-tests-and-lint.yml</code>, and <code>requires-python</code> and the classifiers in <code>pyproject.toml</code> and <code>setup.py</code></p>
+</li>
+</ul>
+</div>
+</li>
+</ul>
 </div>
 </div>
 </div>

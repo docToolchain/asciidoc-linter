@@ -26,7 +26,7 @@ setup(
     author="Ralf D. Müller and the docToolchain contributors",
     description="A linter for AsciiDoc files",
     long_description=open("README.adoc", encoding="utf-8").read(),
-    long_description_content_type="text/x-asciidoc",
+    long_description_content_type="text/plain",
     keywords="asciidoc, linter, documentation",
     url="https://github.com/docToolchain/asciidoc-linter",
     classifiers=[
